@@ -1,20 +1,27 @@
 # Elora Tech Institute
 
-A full-stack institute website and education platform. The repository combines an Express backend, browser-facing frontend, serverless functions, and project documentation.
+A full-stack institute website and education platform. This repository combines an Express backend, browser-facing frontend, Firebase functions, and project documentation.
+
+**Live site:** <https://elorapeter.github.io/Elora-Tech-Institute/>
 
 ## Requirements and local setup
 
 - Node.js and npm
-- Local values for any database, OAuth, email, or payment services used by the backend
+- Newly issued credentials for any OAuth, email, or payment services you use
 
-Install dependencies with `npm install`. Copy the relevant example environment configuration for the backend, fill it locally, then start the API from the repository root with `npm run dev` (or `npm start`). Never commit real credentials. Frontend-only pages can be previewed from `frontend/`; use a static server if the pages rely on root-relative paths.
+Install dependencies from the repository root with `npm install`. Copy `backend/.env.example` to `backend/.env`, fill in the values locally, and start the API with `npm run dev` (or `npm start`). Never commit `.env` files or provider credentials. Frontend-only pages can be previewed from `frontend/`; use a static server when a page depends on root-relative paths.
+
+The payment confirmation function reads `PAYSTACK_SECRET_KEY`, `EMAIL_USER`, and `EMAIL_APP_PASSWORD` from `functions/.env` for local work. Copy `functions/.env.example`, supply newly issued values, and configure the same values in the deployment environment before enabling the function.
 
 ## Repository map
-- `backend/` — Express API and route handlers
+
+- `backend/` — Express API, routes, and backend environment template
 - `frontend/` — site and application pages
-- `functions/` — serverless function code
-- `tests/` — project test files
+- `functions/` — Firebase function code and local environment template
+- `tests/` — reserved for project tests; the current `npm test` command is only a placeholder
 - `docs/`, `ETI-Build-Plan.md`, and `todo.md` — project notes and planning
 - `package.json` — backend start scripts and dependencies
 
-Read the backend-specific setup notes before connecting any production services. This repository includes historical configuration files; rotate any credentials that have ever been committed and keep replacements in environment variables.
+## Security and deployment notes
+
+Credentials were committed in the repository history. Rotate every previously committed secret before using the services, then keep replacements in local environment files or the relevant deployment secret manager. Removing credential files from the current revision does not remove them from earlier Git history.
