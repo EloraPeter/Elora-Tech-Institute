@@ -5,61 +5,60 @@ const axios = require('axios');
 
 admin.initializeApp();
 
-// Configure Nodemailer (use your email service, e.g., Gmail)
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: 'florenceonyi09@gmail.com', // Your email
-    pass: 'hisajsceevbuilqm', // Use an App Password if using Gmail
-  },
-});
-
-// Verify payment and send email
 exports.sendPaymentConfirmation = functions.https.onCall(async (data, context) => {
-  const { reference } = data;
+  const paystackSecret = process.env.PAYSTACK_SECRET_KEY;
+  if (!paystackSecret) {
+    throw new functions.https.HttpsError('failed-precondition', 'Payment verification is not configured.');
+  }
 
-  // Verify payment with Paystack
-  const paystackResponse = await axios.get(
-    `https://api.paystack.co/transaction/verify/${reference}`,
-    {
-      headers: {
-        Authorization: 'Bearer sk_test_your_paystack_secret_key', // Replace with your Paystack secret key
-      },
+  const { reference } = data || {};
+  if (typeof reference !== 'string' || !reference.trim()) {
+    throw new functions.https.HttpsError('invalid-argument', 'A payment reference is required.');
+  }
+
+  try {
+    const paystackResponse = await axios.get(
+      `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
+      { headers: { Authorization: `Bearer ${paystackSecret}` } }
+    );
+
+    const transaction = paystackResponse.data?.data;
+    if (paystackResponse.data?.status !== true || transaction?.status !== 'success') {
+      throw new functions.https.HttpsError('failed-precondition', 'Payment verification failed.');
     }
-  );
 
-  if (paystackResponse.data.status && paystackResponse.data.data.status === 'success') {
-    const { email, metadata } = paystackResponse.data.data;
-    const { course, name } = metadata;
+    const emailUser = process.env.EMAIL_USER;
+    const emailPassword = process.env.EMAIL_APP_PASSWORD;
+    if (!emailUser || !emailPassword) {
+      throw new functions.https.HttpsError('failed-precondition', 'Payment email is not configured.');
+    }
 
-    // Email content
-    const subject = `Payment Confirmation - Full-Stack Web Development Mastery`;
-    const message = `
-      Welcome to Elora Tech Institute, ${name}!,\n\n
-      Woohoo! You’re one step closer to mastering ${course} with Elora Tech Institute!\n\n
-      📌 Course: ${course}\n
-      📜 Receipt: Transaction ID ${reference}\n
-      🔗 Google Classroom: https://classroom.google.com/c/NzcxMTg0MzcyODQ0?cjc=ko3dlplk\n
-      🔗 Google Meet: https://meet.google.com/your-meet-link\n
-      🔗 WhatsApp Group: https://chat.whatsapp.com/your-whatsapp-link\n
-      📅 Week 1 Kickoff: March 14, 2025\n
-      📚 Week 1 Resources: [Insert Link]\n\n
-      Got questions? Just hit reply—we’re here to help.\n\n
-      Can’t wait to see you in class!\n
-      Elora Tech Team
-    `;
+    const metadata = transaction.metadata || {};
+    const course = metadata.course || 'your course';
+    const name = metadata.name || 'there';
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: { user: emailUser, pass: emailPassword },
+    });
 
-    // Send email
+    const message = `Welcome to Elora Tech Institute, ${name}!
+
+Your payment for ${course} was verified.
+Transaction reference: ${reference}
+
+Elora Tech Team`;
+
     await transporter.sendMail({
-      from: '"Elora Tech Institute" <florenceonyi09@gmail.com>',
-      to: email,
-      subject: subject,
+      from: `"Elora Tech Institute" <${emailUser}>`,
+      to: transaction.email,
+      subject: 'Payment confirmation - Elora Tech Institute',
       text: message,
     });
 
     return { success: true, message: 'Email sent successfully!' };
-  } else {
-    console.error('Error sending email:', error);
-    throw new functions.https.HttpsError('invalid-argument', 'Payment verification failed.');
+  } catch (error) {
+    if (error instanceof functions.https.HttpsError) throw error;
+    console.error('Payment confirmation failed:', error.message);
+    throw new functions.https.HttpsError('internal', 'Payment confirmation could not be completed.');
   }
 });
