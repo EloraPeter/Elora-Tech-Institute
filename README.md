@@ -18,10 +18,14 @@ The payment confirmation function reads `PAYSTACK_SECRET_KEY`, `EMAIL_USER`, and
 - `backend/` — Express API, routes, and backend environment template
 - `frontend/` — site and application pages
 - `functions/` — Firebase function code and local environment template
-- `tests/` — reserved for project tests; the current `npm test` command is only a placeholder
+- `tests/` — repository smoke checks for JavaScript syntax and safe configuration templates
 - `docs/`, `ETI-Build-Plan.md`, and `todo.md` — project notes and planning
 - `package.json` — backend start scripts and dependencies
 
 ## Security and deployment notes
 
 Credentials were committed in the repository history. Rotate every previously committed secret before using the services, then keep replacements in local environment files or the relevant deployment secret manager. Removing credential files from the current revision does not remove them from earlier Git history.
+
+## Checks
+
+Run `npm test` from the repository root to syntax-check frontend, backend, and Firebase function scripts and verify that the checked-in environment templates contain no credential values. The backend and functions folders also expose their own `npm test` commands. GitHub Actions runs all three checks for changes to the default branch and pull requests.
