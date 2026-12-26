@@ -7,7 +7,8 @@
       "start": "npm run shell",
       "deploy": "firebase deploy --only functions",
       "logs": "firebase functions:log",
-      "lint": "echo \"Skipping lint step...\""
+      "lint": "node --check index.js",
+      "test": "node --check index.js"
     },
     "engines": {
       "node": "16"

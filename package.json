@@ -1,7 +1,7 @@
 {
   "name": "elora-tech-institute",
   "version": "1.0.0",
-  "description": "",
+  "description": "Education platform with institute services, course pages, student tools, and an Express API.",
   "main": "backend/index.js",
   "directories": {
     "test": "tests"
@@ -9,9 +9,9 @@
   "scripts": {
     "start": "node backend/index.js",
     "dev": "nodemon backend/index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node tests/smoke.cjs"
   },
-  "keywords": [],
+  "keywords": ["education", "learning-platform", "institute", "student-services"],
   "author": "",
   "license": "ISC",
   "dependencies": {
